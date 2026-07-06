@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>EyeMetrics Tests</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* ── paleta EyeMetrics ── */
+  --azul:    #145BE2;
+  --azul-2:  #507EE9;
+  --verde:   #67BB8A;
+  --violeta: #8059EA;
+  --fondo:   #CFD8E9;
+  --amarillo:#FFFABB;
+  /* derivados */
+  --logo-azul:  #3D5DA8;
+  --azul-deep:  #0B2A7A;
+  --azul-noche: #081C52;
+  --verde-deep: #41805C;
+  --ink:        #12275C;
+  --ink-soft:   #5B6C99;
+  --linea:      #B9C6DE;
+  --ok:  #2BB673;
+  --bad: #F0564A;
+  --radius: 26px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:'Nunito',sans-serif;color:var(--ink);
+  background:var(--fondo);
+  overflow:hidden;user-select:none;-webkit-user-select:none;
+}
+
+/* ═══════════ MODO PSICÓLOGO ═══════════ */
+.screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;
+  justify-content:center;padding:20px;z-index:2;overflow-y:auto}
+.screen.active{display:flex}
+
+.pro-card{background:#FFFFFF;border-radius:var(--radius);padding:34px 32px;
+  max-width:640px;width:100%;box-shadow:0 12px 40px rgba(18,39,92,.14);
+  border:1.5px solid var(--linea)}
+.brandbar{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.brandbar svg{height:36px;width:auto}
+.brandbar span{font-family:'Fredoka',sans-serif;font-weight:600;font-size:17px;color:var(--logo-azul)}
+h1{font-family:'Fredoka',sans-serif;font-weight:700;font-size:32px;line-height:1.12;color:var(--ink)}
+h2{font-family:'Fredoka',sans-serif;font-weight:600;font-size:24px;color:var(--ink)}
+.eyebrow{font-size:11.5px;font-weight:800;letter-spacing:.15em;text-transform:uppercase;
+  color:var(--azul-2);margin-bottom:8px}
+p{font-size:16px;line-height:1.55}
+.muted{color:var(--ink-soft);font-size:13px;line-height:1.5}
+
+label{display:block;font-weight:800;font-size:13px;margin:14px 0 5px;color:var(--ink)}
+input{width:100%;padding:12px 14px;border:2px solid var(--linea);border-radius:14px;
+  font-family:'Nunito',sans-serif;font-size:16px;background:#fff;color:var(--ink)}
+input:focus{outline:3px solid rgba(103,187,138,.45);border-color:var(--verde)}
+
+.btn{display:inline-flex;align-items:center;gap:8px;border:none;cursor:pointer;
+  font-family:'Fredoka',sans-serif;font-weight:600;font-size:18px;
+  background:var(--azul);color:#fff;padding:14px 30px;border-radius:999px;
+  box-shadow:0 5px 0 var(--azul-deep);transition:transform .08s;margin-top:20px}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--azul-deep)}
+.btn:focus-visible{outline:3px solid var(--verde);outline-offset:3px}
+.btn.secondary{background:#E9F0FF;color:var(--azul);box-shadow:0 5px 0 #B4C6EC}
+.btn.verde{background:var(--verde);color:#0E3B24;box-shadow:0 5px 0 var(--verde-deep)}
+
+/* ── Inicio ── */
+#s-inicio{background:linear-gradient(160deg,var(--azul) 0%,var(--azul-2) 55%,var(--violeta) 130%)}
+.hero{text-align:center;color:#fff}
+.hero .logo-big svg{width:min(48vw,300px);height:auto;filter:drop-shadow(0 14px 30px rgba(0,0,0,.25))}
+.hero h1{color:#fff;font-size:44px;margin-top:16px;letter-spacing:.01em}
+.hero .subtitle{color:rgba(255,255,255,.9);font-family:'Fredoka',sans-serif;font-weight:500;
+  font-size:20px;margin-top:8px}
+.hero .btn{background:#fff;color:var(--azul);box-shadow:0 6px 0 rgba(8,28,82,.35);font-size:20px;padding:16px 42px}
+
+/* ── Selección de juegos ── */
+.games{display:flex;gap:18px;margin-top:18px;flex-wrap:wrap}
+.game-card{flex:1;min-width:230px;border:2px solid var(--linea);border-radius:22px;
+  padding:22px;text-align:center;cursor:pointer;background:#fff;
+  transition:transform .12s, box-shadow .12s, border-color .12s}
+.game-card:active{transform:scale(.97)}
+.game-card:hover{border-color:var(--verde);box-shadow:0 10px 26px rgba(103,187,138,.25)}
+.game-card .gicon{font-size:52px;display:block;margin-bottom:8px;line-height:1.1}
+.game-card h3{font-family:'Fredoka',sans-serif;font-weight:600;font-size:20px;color:var(--ink)}
+.game-card small{display:block;color:var(--ink-soft);font-size:13px;margin-top:6px;line-height:1.4}
+.game-card .tag{display:inline-block;margin-top:10px;font-size:11px;font-weight:800;
+  letter-spacing:.1em;text-transform:uppercase;padding:5px 12px;border-radius:999px;
+  background:var(--amarillo);color:#6B5D00}
+.patient-pill{display:inline-flex;align-items:center;gap:8px;background:rgba(20,91,226,.08);
+  color:var(--azul);font-weight:800;font-size:13.5px;padding:7px 16px;border-radius:999px;margin-top:6px}
+
+/* ── Entrega de datos ── */
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14.5px}
+th,td{padding:9px 10px;text-align:left;border-bottom:1.5px solid #DDE5F2}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--ink-soft)}
+.big{font-family:'Fredoka',sans-serif;font-size:46px;font-weight:700;color:var(--azul)}
+.tagbad{color:var(--bad);font-weight:800}
+.nav-row{display:flex;gap:12px;flex-wrap:wrap}
+
+/* ═══════════ MODO NIÑO ═══════════ */
+.kid-bg{background:radial-gradient(1300px 750px at 50% -12%, var(--azul-2) 0%, var(--azul-deep) 52%, var(--azul-noche) 100%)!important}
+.bgstars{position:fixed;inset:0;pointer-events:none;z-index:0;display:none}
+.bgstars.on{display:block}
+.bgstars span{position:absolute;border-radius:50%;background:#fff;opacity:.3;animation:tw 3.5s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.12}50%{opacity:.6}}
+@media(prefers-reduced-motion:reduce){.bgstars span,.owl{animation:none!important}}
+
+.kid-card{background:#FFFFFF;border-radius:var(--radius);padding:30px 28px;
+  max-width:600px;width:100%;box-shadow:0 18px 50px rgba(4,16,50,.45)}
+.guide{display:flex;align-items:flex-end;gap:14px;margin-bottom:14px}
+.owl{font-size:64px;line-height:1;animation:bob 3s ease-in-out infinite;
+  filter:drop-shadow(0 6px 8px rgba(0,0,0,.15))}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-7px) rotate(3deg)}}
+.bubble{position:relative;background:var(--amarillo);border:2.5px solid #EDE28E;border-radius:20px;
+  padding:14px 18px;flex:1}
+.bubble:before{content:'';position:absolute;left:-12px;bottom:16px;border:10px solid transparent;
+  border-right-color:#EDE28E}
+.bubble p{font-size:17px}
+.demo{display:flex;gap:24px;justify-content:center;margin:16px 0 4px;flex-wrap:wrap}
+.demo div{text-align:center;font-weight:800;font-size:13.5px;color:var(--ink-soft)}
+.demo .ico{font-size:52px;display:block;margin-bottom:6px}
+.demo .ico.moon{filter:hue-rotate(180deg) saturate(1.5) brightness(1.1)}
+.demo .ico svg{display:block;margin:0 auto 6px}
+
+.stagewrap{position:fixed;inset:0;display:none;z-index:2}
+.stagewrap.active{display:block}
+.phaselabel{position:absolute;top:2.2%;left:3%;font-family:'Fredoka',sans-serif;
+  color:#fff;opacity:.6;font-size:14px;letter-spacing:.05em}
+.progress{position:absolute;top:1.8%;left:50%;transform:translateX(-50%);
+  display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.15);
+  border-radius:999px;padding:6px 16px;font-family:'Fredoka',sans-serif;
+  color:#fff;font-size:16px;font-weight:600}
+
+.arena{position:absolute;top:9%;left:50%;transform:translateX(-50%);
+  width:min(92vw,720px);background:#FFFFFF;
+  border-radius:var(--radius);box-shadow:0 18px 50px rgba(4,16,50,.45);
+  display:flex;align-items:center;justify-content:center;overflow:hidden}
+#arena-el{height:56vh}
+#arena-fl{height:46vh}
+.fixcross{font-family:'Fredoka',sans-serif;font-size:52px;color:#B9C6E4;font-weight:500;
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)}
+
+/* estímulos Estrella-Luna */
+.stim{position:absolute;top:50%;font-size:clamp(80px,14vw,124px);line-height:1;
+  filter:drop-shadow(0 6px 10px rgba(0,0,0,.18));animation:pop .15s ease-out forwards}
+.stim.moon{filter:drop-shadow(0 6px 10px rgba(0,0,0,.18)) hue-rotate(180deg) saturate(1.5) brightness(1.1)}
+.stim.left{left:9%;transform:translateY(-50%)}
+.stim.right{right:9%;transform:translateY(-50%)}
+@keyframes pop{from{opacity:0;scale:.45}to{opacity:1;scale:1}}
+
+/* estímulo modelo Flechas */
+#modelo-fl{animation:pop .15s ease-out forwards}
+#modelo-fl svg{display:block;filter:drop-shadow(0 6px 10px rgba(0,0,0,.18))}
+
+.count{font-family:'Fredoka',sans-serif;font-size:110px;font-weight:700;color:var(--azul);
+  display:none;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)}
+.count.show{display:block;animation:cpop .75s ease-out}
+@keyframes cpop{from{opacity:0;scale:.3}30%{scale:1.15;opacity:1}to{scale:1}}
+
+.fbover{position:absolute;inset:0;display:none;align-items:center;justify-content:center;
+  flex-direction:column;gap:10px;border-radius:var(--radius);
+  font-family:'Fredoka',sans-serif;font-weight:700;font-size:28px;z-index:4;text-align:center}
+.fbover.show{display:flex}
+.fbover.good{background:rgba(43,182,115,.96);color:#fff}
+.fbover.bad{background:rgba(240,86,74,.96);color:#fff}
+.fbover .owlfb{font-size:54px}
+.fbover small{font-family:'Nunito',sans-serif;font-weight:700;font-size:15px;
+  max-width:82%;line-height:1.45}
+
+/* pads Estrella-Luna */
+.pads{position:absolute;bottom:4%;left:0;right:0;display:flex;
+  justify-content:space-between;padding:0 7vw;z-index:3}
+.pad{width:clamp(96px,19vw,140px);height:clamp(96px,19vw,140px);border-radius:50%;
+  background:radial-gradient(circle at 35% 30%, #A8E5C2, var(--verde));
+  border:none;cursor:pointer;box-shadow:0 9px 0 var(--verde-deep), 0 16px 32px rgba(4,16,50,.45);
+  transition:transform .06s;font-size:34px}
+.pad:active{transform:translateY(6px);box-shadow:0 3px 0 var(--verde-deep)}
+.pad:focus-visible{outline:4px solid #fff;outline-offset:4px}
+
+/* botones de flechas (juego Flechas) */
+.arrowpads{position:absolute;bottom:5%;left:50%;transform:translateX(-50%);
+  display:flex;gap:clamp(18px,5vw,44px);z-index:3}
+.apad{width:clamp(92px,17vw,132px);height:clamp(92px,17vw,132px);border-radius:28px;
+  background:#FFFFFF;border:none;cursor:pointer;
+  box-shadow:0 9px 0 rgba(4,16,50,.4), 0 16px 32px rgba(4,16,50,.45);
+  transition:transform .06s;display:flex;align-items:center;justify-content:center}
+.apad:active{transform:translateY(6px);box-shadow:0 3px 0 rgba(4,16,50,.4)}
+.apad:focus-visible{outline:4px solid #fff;outline-offset:4px}
+.apad svg{width:62%;height:62%}
+
+.fly{position:fixed;font-size:26px;z-index:9;pointer-events:none;
+  transition:all .7s cubic-bezier(.3,.7,.4,1)}
+.backbtn{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);left:16px;
+  z-index:5;border:none;cursor:pointer;font-family:'Fredoka',sans-serif;font-weight:600;
+  font-size:14px;color:#fff;background:rgba(255,255,255,.16);
+  padding:9px 18px;border-radius:999px;backdrop-filter:blur(4px)}
+.backbtn:active{background:rgba(255,255,255,.3)}
+.backbtn:focus-visible{outline:3px solid var(--verde);outline-offset:2px}
+.skydone{font-size:56px;letter-spacing:6px;margin:10px 0}
+.confetti{position:fixed;top:-30px;font-size:22px;z-index:8;pointer-events:none;
+  animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+</style>
+</head>
+<body>
+<div class="bgstars" id="bgstars"></div>
+
+<!-- ════ 1 · INICIO ════ -->
+<div class="screen active" id="s-inicio">
+  <div class="hero">
+    <div class="logo-big">
+      <!-- logo EyeMetrics · versión clara para el hero -->
+      <svg viewBox="0 0 240 138" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo EyeMetrics">
+        <path d="M24 122 A96 96 0 0 1 216 122" fill="none" stroke="#FFFFFF" stroke-width="26"/>
+        <path d="M42 122 A78 78 0 0 1 198 122" fill="none" stroke="#67BB8A" stroke-width="6"/>
+        <path d="M72 122 A48 48 0 0 1 168 122 Z" fill="#FFFFFF"/>
+        <rect x="103" y="86" width="34" height="26" fill="#67BB8A"/>
+        <rect x="16" y="122" width="208" height="7" fill="#67BB8A"/>
+      </svg>
+    </div>
+    <h1>EyeMetrics Tests</h1>
+    <p class="subtitle">Batería de Juegos de Evaluación</p>
+    <button class="btn" onclick="goDatos()">Comenzar</button>
+  </div>
+</div>
+
+<!-- ════ 2 · DATOS DEL PACIENTE ════ -->
+<div class="screen" id="s-datos">
+  <div class="pro-card">
+    <div class="brandbar">
+      <svg viewBox="0 0 240 138" xmlns="http://www.w3.org/2000/svg">
+        <path d="M24 122 A96 96 0 0 1 216 122" fill="none" stroke="#3D5DA8" stroke-width="26"/>
+        <path d="M42 122 A78 78 0 0 1 198 122" fill="none" stroke="#67BB8A" stroke-width="6"/>
+        <path d="M72 122 A48 48 0 0 1 168 122 Z" fill="#3D5DA8"/>
+        <rect x="103" y="86" width="34" height="26" fill="#67BB8A"/>
+        <rect x="16" y="122" width="208" height="7" fill="#67BB8A"/>
+      </svg>
+      <span>EyeMetrics Tests</span>
+    </div>
+    <div class="eyebrow">Paso 1 de 2 · Pantalla del evaluador</div>
+    <h1>Datos del paciente</h1>
+    <label for="i-nom">Nombre del paciente</label>
+    <input id="i-nom" placeholder="Ej: María González" autocomplete="off">
+    <label for="i-cod">Código</label>
+    <input id="i-cod" placeholder="Ej: 1101" autocomplete="off">
+    <label for="i-edad">Edad (años)</label>
+    <input id="i-edad" type="number" min="4" max="15" placeholder="Ej: 8">
+    <label for="i-eval">Evaluador/a</label>
+    <input id="i-eval" placeholder="Nombre del evaluador" autocomplete="off">
+    <p class="muted" style="margin-top:14px">⚠️ Instrumento no estandarizado: recopila datos de desempeño (respuestas y tiempos de reacción), no entrega diagnóstico.</p>
+    <div class="nav-row">
+      <button class="btn secondary" onclick="goInicio()">← Volver al inicio</button>
+      <button class="btn" onclick="goSeleccion()">Continuar →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════ 3 · SELECCIÓN DE JUEGOS ════ -->
+<div class="screen" id="s-select">
+  <div class="pro-card">
+    <div class="brandbar">
+      <svg viewBox="0 0 240 138" xmlns="http://www.w3.org/2000/svg">
+        <path d="M24 122 A96 96 0 0 1 216 122" fill="none" stroke="#3D5DA8" stroke-width="26"/>
+        <path d="M42 122 A78 78 0 0 1 198 122" fill="none" stroke="#67BB8A" stroke-width="6"/>
+        <path d="M72 122 A48 48 0 0 1 168 122 Z" fill="#3D5DA8"/>
+        <rect x="103" y="86" width="34" height="26" fill="#67BB8A"/>
+        <rect x="16" y="122" width="208" height="7" fill="#67BB8A"/>
+      </svg>
+      <span>EyeMetrics Tests</span>
+    </div>
+    <div class="eyebrow">Paso 2 de 2 · Pantalla del evaluador</div>
+    <h1>Selección de juegos</h1>
+    <div class="patient-pill" id="pill-paciente">👤 —</div>
+    <div class="games">
+      <div class="game-card" onclick="startEstrella()" role="button" tabindex="0">
+        <span class="gicon">⭐🌙</span>
+        <h3>Estrella-Luna</h3>
+        <small>Inhibición cognitiva<br>Paradigma Hearts &amp; Flowers · ~4 min</small>
+        <span class="tag">Disponible</span>
+      </div>
+      <div class="game-card" onclick="startFlechas()" role="button" tabindex="0">
+        <span class="gicon">
+          <svg viewBox="0 0 48 48" width="52" height="52"><path d="M6 19 H27 V8 L44 24 L27 40 V29 H6 Z" fill="#145BE2"/></svg>
+        </span>
+        <h3>Flechas</h3>
+        <small>Atención selectiva y control inhibitorio<br>Tarea Go / No-Go · ~2 min</small>
+        <span class="tag">Disponible</span>
+      </div>
+    </div>
+    <button class="btn secondary" onclick="goDatos()" style="margin-top:24px">← Volver a datos del paciente</button>
+  </div>
+</div>
+
+<!-- ════ ESTRELLA-LUNA · historia ════ -->
+<div class="screen kid-bg" id="s-story">
+  <button class="backbtn" onclick="goSeleccionBack()">← Atrás</button>
+  <div class="kid-card">
+    <div class="guide">
+      <div class="owl">🦉</div>
+      <div class="bubble">
+        <p>¡Hola! Soy <b>Lalo</b> y necesito tu ayuda: ¡el cielo se quedó sin luz! Si juegas conmigo, cada vez que lo hagas bien <b>encenderemos una estrella</b>. ¿Me ayudas?</p>
+      </div>
+    </div>
+    <div style="text-align:center">
+      <button class="btn verde" onclick="elInstructions()">¡Sí, vamos! 🚀</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════ ESTRELLA-LUNA · instrucciones ════ -->
+<div class="screen kid-bg" id="s-instr">
+  <div class="kid-card">
+    <div class="guide">
+      <div class="owl">🦉</div>
+      <div class="bubble"><p id="in-text"></p></div>
+    </div>
+    <div class="demo" id="in-demo"></div>
+    <div style="text-align:center">
+      <button class="btn verde" id="in-btn"></button>
+    </div>
+  </div>
+</div>
+
+<!-- ════ ESTRELLA-LUNA · escenario ════ -->
+<div class="stagewrap kid-bg" id="stage-el">
+  <div class="phaselabel" id="phaselabel-el"></div>
+  <div class="progress">⭐ <span id="p-count-el">0</span></div>
+  <div class="arena" id="arena-el">
+    <span class="fixcross" id="fix-el">+</span>
+    <span id="stim"></span>
+    <div class="count" id="count-el"></div>
+    <div class="fbover" id="fb-el"></div>
+  </div>
+  <div class="pads">
+    <button class="pad" id="pad-L" aria-label="Botón izquierdo">🐾</button>
+    <button class="pad" id="pad-R" aria-label="Botón derecho">🐾</button>
+  </div>
+</div>
+
+<!-- ════ FLECHAS · instrucciones ════ -->
+<div class="screen kid-bg" id="s-instr-fl">
+  <button class="backbtn" onclick="goSeleccionBack()">← Atrás</button>
+  <div class="kid-card">
+    <div class="guide">
+      <div class="owl">🦉</div>
+      <div class="bubble"><p id="in-text-fl"></p></div>
+    </div>
+    <div class="demo" id="in-demo-fl"></div>
+    <div style="text-align:center">
+      <button class="btn verde" id="in-btn-fl"></button>
+    </div>
+  </div>
+</div>
+
+<!-- ════ FLECHAS · escenario ════ -->
+<div class="stagewrap kid-bg" id="stage-fl">
+  <div class="phaselabel" id="phaselabel-fl"></div>
+  <div class="progress">⭐ <span id="p-count-fl">0</span></div>
+  <div class="arena" id="arena-fl">
+    <span class="fixcross" id="fix-fl">+</span>
+    <span id="modelo-fl"></span>
+    <div class="count" id="count-fl"></div>
+    <div class="fbover" id="fb-fl"></div>
+  </div>
+  <div class="arrowpads">
+    <button class="apad" id="ap-L" aria-label="Flecha izquierda">
+      <svg viewBox="0 0 48 48"><path d="M6 19 H27 V8 L44 24 L27 40 V29 H6 Z" fill="#67BB8A" transform="rotate(180 24 24)"/></svg>
+    </button>
+    <button class="apad" id="ap-U" aria-label="Flecha arriba">
+      <svg viewBox="0 0 48 48"><path d="M6 19 H27 V8 L44 24 L27 40 V29 H6 Z" fill="#8059EA" transform="rotate(-90 24 24)"/></svg>
+    </button>
+    <button class="apad" id="ap-R" aria-label="Flecha derecha">
+      <svg viewBox="0 0 48 48"><path d="M6 19 H27 V8 L44 24 L27 40 V29 H6 Z" fill="#507EE9"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- ════ final niño (compartido) ════ -->
+<div class="screen kid-bg" id="s-end">
+  <div class="kid-card" style="text-align:center">
+    <div class="owl" style="font-size:80px">🦉</div>
+    <h2 style="margin-top:6px" id="end-title">¡Lo lograste! ✨</h2>
+    <div class="skydone" id="endstars"></div>
+    <p>¡Muchas gracias por ayudarme! Eres genial.</p>
+    <button class="btn secondary" style="font-size:15px" onclick="showResults()">
+      Ver resultados (evaluador)
+    </button>
+  </div>
+</div>
+
+<!-- ════ 4 · ENTREGA DE DATOS ════ -->
+<div class="screen" id="s-results">
+  <div class="pro-card">
+    <div class="brandbar">
+      <svg viewBox="0 0 240 138" xmlns="http://www.w3.org/2000/svg">
+        <path d="M24 122 A96 96 0 0 1 216 122" fill="none" stroke="#3D5DA8" stroke-width="26"/>
+        <path d="M42 122 A78 78 0 0 1 198 122" fill="none" stroke="#67BB8A" stroke-width="6"/>
+        <path d="M72 122 A48 48 0 0 1 168 122 Z" fill="#3D5DA8"/>
+        <rect x="103" y="86" width="34" height="26" fill="#67BB8A"/>
+        <rect x="16" y="122" width="208" height="7" fill="#67BB8A"/>
+      </svg>
+      <span>EyeMetrics Tests</span>
+    </div>
+    <div class="eyebrow" id="r-eyebrow">Entrega de datos · Pantalla del evaluador</div>
+    <h2 id="r-head"></h2>
+    <div style="display:flex;align-items:baseline;gap:10px;margin:8px 0 2px">
+      <span class="big" id="r-score"></span>
+      <span class="muted" id="r-scorelabel"></span>
+    </div>
+    <table>
+      <thead><tr id="r-thead"></tr></thead>
+      <tbody id="r-body"></tbody>
+    </table>
+    <p class="muted" id="r-note"></p>
+    <div class="nav-row">
+      <button class="btn" onclick="downloadCSV()">⬇ Descargar CSV</button>
+      <button class="btn verde" onclick="goSeleccionBack()">🎮 Volver a selección de juegos</button>
+      <button class="btn secondary" onclick="goDatosNuevo()">👤 Nuevo paciente</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ─── estrellas de fondo ─── */
+(function(){
+  const b=document.getElementById('bgstars');
+  for(let i=0;i<70;i++){
+    const s=document.createElement('span');
+    const sz=(Math.random()*2.5+1.5).toFixed(1);
+    s.style.cssText='width:'+sz+'px;height:'+sz+'px;left:'+(Math.random()*100)+'%;top:'+(Math.random()*100)+'%;animation-delay:'+(Math.random()*3.5).toFixed(1)+'s';
+    b.appendChild(s);
+  }
+})();
+
+/* ─── sonidos ─── */
+let AC=null;
+function tone(freq,dur,type,vol){
+  type=type||'sine'; vol=vol||.12;
+  try{
+    AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+    const o=AC.createOscillator(),g=AC.createGain();
+    o.type=type; o.frequency.value=freq;
+    g.gain.setValueAtTime(vol,AC.currentTime);
+    g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+dur);
+    o.connect(g); g.connect(AC.destination);
+    o.start(); o.stop(AC.currentTime+dur);
+  }catch(e){}
+}
+const sndGood =()=>{tone(660,.1); setTimeout(()=>tone(880,.16),85)};
+const sndBad  =()=>tone(220,.22,'triangle',.1);
+const sndTick =()=>tone(520,.07,'square',.05);
+
+/* ─── constantes del manual (comunes a ambos juegos) ─── */
+const STIM_MS=1000, ISI_MS=500, TOTAL_WINDOW=1500, MIN_RT=200;
+
+/* ─── estado global ─── */
+let meta={}, trials=[];
+let activeGame=null; // 'el' | 'fl'
+let starsLit=0;
+
+const $=id=>document.getElementById(id);
+function showScreen(id){
+  document.querySelectorAll('.screen,.stagewrap').forEach(s=>s.classList.remove('active'));
+  const kid=['s-story','s-instr','stage-el','s-instr-fl','stage-fl','s-end'].includes(id);
+  $('bgstars').classList.toggle('on',kid);
+  $(id).classList.add('active');
+}
+
+/* ═══ NAVEGACIÓN ═══ */
+function goInicio(){ showScreen('s-inicio'); }
+function goDatos(){ showScreen('s-datos'); }
+function goDatosNuevo(){
+  ['i-nom','i-cod','i-edad'].forEach(id=>{$(id).value='';});
+  showScreen('s-datos');
+}
+function goSeleccion(){
+  meta={
+    nombre:($('i-nom').value||'').trim(),
+    codigo:($('i-cod').value||'s/c').trim(),
+    edad:($('i-edad').value||'').trim(),
+    evaluador:($('i-eval').value||'').trim(),
+    stim_ms:STIM_MS, isi_ms:ISI_MS
+  };
+  $('pill-paciente').textContent='👤 '+(meta.nombre||('Código '+meta.codigo))+(meta.edad?' · '+meta.edad+' años':'');
+  showScreen('s-select');
+}
+function goSeleccionBack(){ showScreen('s-select'); }
+
+/* util flecha SVG */
+function arrowSVG(dir,color,px){
+  const rot={R:0,U:-90,L:180,D:90}[dir];
+  return '<svg viewBox="0 0 48 48" width="'+px+'" height="'+px+'">'+
+    '<path d="M6 19 H27 V8 L44 24 L27 40 V29 H6 Z" fill="'+color+'" transform="rotate('+rot+' 24 24)"/></svg>';
+}
+
+/* ════════════════════════════════════════════
+   JUEGO 1 · ESTRELLA-LUNA (inhibición cognitiva)
+   ════════════════════════════════════════════ */
+const EL_PHASES=[
+  {key:'congruente',   label:'Juego de la estrella', stim:'star',  nPractice:4, nTest:12, scores:false},
+  {key:'incongruente', label:'Juego de la luna',     stim:'moon',  nPractice:4, nTest:12, scores:false},
+  {key:'mixta',        label:'Estrella y luna',      stim:'mixed', nPractice:0, nTest:33, scores:true}
+];
+let elPhaseIdx=0, elList=[], elIdx=0, elPractice=false;
+let elAwaiting=false, elOnset=0, elResponded=false, elHide=null, elTimeout=null;
+
+function startEstrella(){
+  meta.fecha=new Date().toISOString();
+  meta.juego='estrella_luna';
+  activeGame='el';
+  elPhaseIdx=0; trials=[]; starsLit=0;
+  showScreen('s-story');
+}
+
+function elInstructions(){
+  const ph=EL_PHASES[elPhaseIdx];
+  let demo='',text='',btn='';
+  if(ph.stim==='star'){
+    demo='<div><span class="ico">⭐</span>Mismo lado</div>';
+    text='Cuando aparezca una <b>estrella amarilla</b>, toca la huella que está al <b>mismo lado</b> donde salió. Mira siempre la cruz del medio. ¡Practiquemos primero!';
+    btn='¡A practicar!';
+  } else if(ph.stim==='moon'){
+    demo='<div><span class="ico moon">🌙</span>Lado contrario</div>';
+    text='¡Muy bien! Ahora cuando aparezca una <b>luna azul</b>, toca la huella del <b>lado contrario</b> de donde salió. Recuerda: luna → lado contrario. ¡Practiquemos!';
+    btn='¡A practicar!';
+  } else {
+    demo='<div><span class="ico">⭐</span>Mismo lado</div><div><span class="ico moon">🌙</span>Lado contrario</div>';
+    text='¡Última misión! Se mezclan: <b>estrella amarilla = mismo lado</b> · <b>luna azul = lado contrario</b>. Ya no te diré si está bien o mal. ¡Hazlo lo mejor que puedas!';
+    btn='¡A jugar!';
+  }
+  $('in-demo').innerHTML=demo;
+  $('in-text').innerHTML=text;
+  $('in-btn').textContent=btn;
+  $('in-btn').onclick=elBuildPhase;
+  showScreen('s-instr');
+}
+
+function elBuildPhase(){
+  const ph=EL_PHASES[elPhaseIdx];
+  elPractice = ph.nPractice>0;
+  elList = elMakeList(ph.stim, elPractice?ph.nPractice:ph.nTest);
+  elIdx=0;
+  $('phaselabel-el').textContent=(elPractice?'Práctica · ':'')+ph.label;
+  $('p-count-el').textContent=starsLit;
+  showScreen('stage-el');
+  countdown('count-el','fix-el',()=>elNextTrial());
+}
+
+function elMakeList(kind,n){
+  const list=[];
+  for(let i=0;i<n;i++){
+    const type = kind==='mixed' ? (Math.random()<.5?'star':'moon') : kind;
+    const side = Math.random()<.5 ? 'L' : 'R';
+    list.push({type:type,side:side});
+  }
+  return list;
+}
+
+function countdown(countId,fixId,cb){
+  $(fixId).style.display='none';
+  const c=$(countId);
+  let n=3;
+  c.classList.add('show');
+  const step=()=>{
+    if(n===0){c.classList.remove('show');c.textContent='';$(fixId).style.display='';cb();return;}
+    c.textContent=n;
+    c.style.animation='none'; void c.offsetWidth; c.style.animation='';
+    sndTick(); n--;
+    setTimeout(step,800);
+  };
+  step();
+}
+
+function elNextTrial(){
+  if(elIdx>=elList.length){ elEndBlock(); return; }
+  const t=elList[elIdx];
+  const stim=$('stim');
+  $('fix-el').style.display='';
+  stim.textContent=''; stim.className='';
+  elResponded=false; elAwaiting=false;
+
+  setTimeout(()=>{
+    $('fix-el').style.display='none';
+    stim.textContent = t.type==='star' ? '⭐' : '🌙';
+    stim.className   = 'stim '+(t.type==='moon'?'moon ':'')+(t.side==='L'?'left':'right');
+    stim.style.animation='none'; void stim.offsetWidth; stim.style.animation='';
+    elOnset=performance.now();
+    elAwaiting=true;
+    elHide=setTimeout(()=>{stim.textContent='';stim.className='';},STIM_MS);
+    elTimeout=setTimeout(()=>{if(!elResponded) elRecord(null,null);},TOTAL_WINDOW);
+  },ISI_MS);
+}
+
+function elPress(side,btnEl){
+  if(!elAwaiting||elResponded) return;
+  const rt=Math.round(performance.now()-elOnset);
+  elRecord(side,rt,btnEl);
+}
+
+function elRecord(side,rt,btnEl){
+  elResponded=true; elAwaiting=false;
+  clearTimeout(elHide); clearTimeout(elTimeout);
+  $('stim').textContent=''; $('stim').className='';
+
+  const t=elList[elIdx];
+  const correctSide = t.type==='star' ? t.side : (t.side==='L'?'R':'L');
+  const missing = (rt===null)||(rt<MIN_RT);
+  const correct = (!missing && side===correctSide) ? 1 : 0;
+
+  if(!elPractice){
+    trials.push({
+      fase:EL_PHASES[elPhaseIdx].key,
+      puntua:EL_PHASES[elPhaseIdx].scores?1:0,
+      item:elIdx+1,
+      estimulo:t.type==='star'?'estrella':'luna',
+      lado:t.side,
+      respuesta:side||'ninguna',
+      correcto:correct,
+      incorrecto:(!missing&&!correct)?1:0,
+      perdido:missing?1:0,
+      rt_ms:rt===null?'':rt
+    });
+    if(correct&&EL_PHASES[elPhaseIdx].scores){ starsLit++; flyStar(btnEl,'p-count-el'); }
+    $('p-count-el').textContent=starsLit;
+  }
+
+  if(elPractice){
+    const fb=$('fb-el');
+    if(correct){
+      sndGood();
+      fb.className='fbover show good';
+      fb.innerHTML='<span class="owlfb">🦉</span>¡Bien! ⭐<small>'+
+        (t.type==='star'
+          ?'Tocaste el mismo lado de la estrella. ¡Perfecto!'
+          :'Tocaste el lado contrario de la luna. ¡Perfecto!')+'</small>';
+    } else {
+      sndBad();
+      fb.className='fbover show bad';
+      fb.innerHTML='<span class="owlfb">🦉</span>¡Casi! Inténtalo de nuevo<small>'+
+        (t.type==='star'
+          ?'Cuando veas la estrella amarilla, toca la huella del mismo lado.'
+          :'Cuando veas la luna azul, toca la huella del lado contrario.')+'</small>';
+    }
+    setTimeout(()=>{fb.className='fbover';elIdx++;elNextTrial();},1500);
+  } else {
+    elIdx++;
+    setTimeout(elNextTrial,80);
+  }
+}
+
+function elEndBlock(){
+  if(elPractice){
+    elPractice=false;
+    elList=elMakeList(EL_PHASES[elPhaseIdx].stim,EL_PHASES[elPhaseIdx].nTest);
+    elIdx=0;
+    $('phaselabel-el').textContent=EL_PHASES[elPhaseIdx].label;
+    const fb=$('fb-el');
+    fb.className='fbover show good';
+    fb.innerHTML='<span class="owlfb">🦉</span>¡Listo! Ahora de verdad.<small>Esta vez no te diré si está bien o mal. ¡Tú puedes!</small>';
+    setTimeout(()=>{fb.className='fbover';countdown('count-el','fix-el',()=>elNextTrial());},2000);
+    return;
+  }
+  elPhaseIdx++;
+  if(elPhaseIdx<EL_PHASES.length){ elInstructions(); }
+  else{ endForChild('¡Lo lograste! Encendimos el cielo ✨'); }
+}
+
+/* ════════════════════════════════════════════
+   JUEGO 2 · FLECHAS (atención selectiva + Go/No-Go)
+   36 ítems: 28 atencionales + 8 inhibitorios (abajo)
+   ════════════════════════════════════════════ */
+const FL_N_ATT=28, FL_N_INH=8;
+const FL_COLORS=['#145BE2','#67BB8A','#8059EA','#507EE9'];
+const FL_DIR_NAME={L:'izquierda',U:'arriba',R:'derecha',D:'abajo'};
+
+let flList=[], flIdx=0, flPractice=false;
+let flAwaiting=false, flOnset=0, flResponded=false, flHide=null, flTimeout=null;
+
+function startFlechas(){
+  meta.fecha=new Date().toISOString();
+  meta.juego='flechas';
+  activeGame='fl';
+  trials=[]; starsLit=0;
+  flInstructions();
+}
+
+function flInstructions(){
+  const demo=
+    '<div><span class="ico">'+arrowSVG('R','#507EE9',48)+'</span>Toca la misma</div>'+
+    '<div><span class="ico">'+arrowSVG('L','#67BB8A',48)+'</span>Toca la misma</div>'+
+    '<div><span class="ico">'+arrowSVG('U','#8059EA',48)+'</span>Toca la misma</div>'+
+    '<div><span class="ico">'+arrowSVG('D','#F0564A',48)+'</span>¡No toques nada!</div>';
+  $('in-demo-fl').innerHTML=demo;
+  $('in-text-fl').innerHTML='¡El viento desordenó las señales del cielo! Arriba aparecerá una <b>flecha grande</b>. Toca abajo la flecha que apunta <b>hacia el mismo lado</b>. Pero ¡cuidado!: si la flecha grande apunta <b>hacia abajo</b>, no toques nada, quédate quieto como estatua 🗿. ¡Practiquemos!';
+  $('in-btn-fl').textContent='¡A practicar!';
+  $('in-btn-fl').onclick=flBuildPractice;
+  showScreen('s-instr-fl');
+}
+
+function flBuildPractice(){
+  flPractice=true;
+  flList=[{dir:'R'},{dir:'U'},{dir:'L'},{dir:'D'}];
+  flIdx=0;
+  $('phaselabel-fl').textContent='Práctica · Flechas';
+  $('p-count-fl').textContent=starsLit;
+  showScreen('stage-fl');
+  countdown('count-fl','fix-fl',()=>flNextTrial());
+}
+
+function flBuildTest(){
+  flPractice=false;
+  flList=flMakeList();
+  flIdx=0;
+  $('phaselabel-fl').textContent='Flechas';
+  showScreen('stage-fl');
+  countdown('count-fl','fix-fl',()=>flNextTrial());
+}
+
+function flMakeList(){
+  const dirs=['L','U','R'];
+  const list=[];
+  for(let i=0;i<FL_N_ATT;i++){ list.push({dir:dirs[i%3]}); }
+  for(let i=0;i<FL_N_INH;i++){ list.push({dir:'D'}); }
+  // barajar (Fisher-Yates)
+  for(let i=list.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    const tmp=list[i]; list[i]=list[j]; list[j]=tmp;
+  }
+  return list;
+}
+
+function flNextTrial(){
+  if(flIdx>=flList.length){ flEndBlock(); return; }
+  const t=flList[flIdx];
+  const m=$('modelo-fl');
+  $('fix-fl').style.display='';
+  m.innerHTML='';
+  flResponded=false; flAwaiting=false;
+
+  setTimeout(()=>{
+    $('fix-fl').style.display='none';
+    const color=FL_COLORS[Math.floor(Math.random()*FL_COLORS.length)];
+    const size=Math.min(Math.round(innerWidth*.22),150);
+    m.innerHTML=arrowSVG(t.dir,color,size);
+    m.style.animation='none'; void m.offsetWidth; m.style.animation='';
+    flOnset=performance.now();
+    flAwaiting=true;
+    flHide=setTimeout(()=>{m.innerHTML='';},STIM_MS);
+    flTimeout=setTimeout(()=>{if(!flResponded) flRecord(null,null);},TOTAL_WINDOW);
+  },ISI_MS);
+}
+
+function flPress(side,btnEl){
+  if(!flAwaiting||flResponded) return;
+  const rt=Math.round(performance.now()-flOnset);
+  flRecord(side,rt,btnEl);
+}
+
+function flRecord(side,rt,btnEl){
+  flResponded=true; flAwaiting=false;
+  clearTimeout(flHide); clearTimeout(flTimeout);
+  $('modelo-fl').innerHTML='';
+
+  const t=flList[flIdx];
+  const inh = (t.dir==='D');
+  const perdido = (rt!==null && rt<MIN_RT) ? 1 : 0;
+
+  let correcto=0, incorrecto=0, omision=0;
+  if(perdido){
+    correcto=0; incorrecto=0; omision=0;           // anticipación → 0 pts
+  } else if(inh){
+    if(rt===null){ correcto=1; }                   // no presionó → inhibió bien
+    else{ incorrecto=1; }                          // presionó → error de inhibición
+  } else {
+    if(rt===null){ omision=1; }                    // no respondió → omisión
+    else if(side===t.dir){ correcto=1; }
+    else{ incorrecto=1; }
+  }
+
+  if(!flPractice){
+    trials.push({
+      item:flIdx+1,
+      tipo:inh?'inhibitorio':'atencional',
+      direccion:FL_DIR_NAME[t.dir],
+      respuesta:side?FL_DIR_NAME[side]:'ninguna',
+      correcto:correcto,
+      incorrecto:incorrecto,
+      omision:omision,
+      perdido:perdido,
+      rt_ms:rt===null?'':rt
+    });
+    if(correcto){ starsLit++; if(btnEl) flyStar(btnEl,'p-count-fl'); }
+    $('p-count-fl').textContent=starsLit;
+  }
+
+  if(flPractice){
+    const fb=$('fb-fl');
+    if(correcto){
+      sndGood();
+      fb.className='fbover show good';
+      fb.innerHTML='<span class="owlfb">🦉</span>¡Bien! ⭐<small>'+
+        (inh
+          ?'¡Muy bien! Cuando apunta hacia abajo, no se toca nada.'
+          :'Apretaste la flecha que apuntaba en la misma dirección.')+'</small>';
+    } else {
+      sndBad();
+      fb.className='fbover show bad';
+      fb.innerHTML='<span class="owlfb">🦉</span>¡Casi! Inténtalo de nuevo<small>'+
+        (inh
+          ?'Cuando la flecha grande apunta hacia abajo, no toques nada. ¡Quieto como estatua!'
+          :'Toca abajo la flecha que apunta igual que la flecha grande.')+'</small>';
+    }
+    setTimeout(()=>{fb.className='fbover';flIdx++;flNextTrial();},1600);
+  } else {
+    flIdx++;
+    setTimeout(flNextTrial,80);
+  }
+}
+
+function flEndBlock(){
+  if(flPractice){
+    const fb=$('fb-fl');
+    fb.className='fbover show good';
+    fb.innerHTML='<span class="owlfb">🦉</span>¡Listo! Ahora de verdad.<small>Hazlo lo más rápido que puedas. Esta vez no te diré si está bien o mal. ¡Tú puedes!</small>';
+    setTimeout(()=>{fb.className='fbover';flBuildTest();},2200);
+    return;
+  }
+  endForChild('¡Lo lograste! Ordenamos las señales ✨');
+}
+
+/* ════ final compartido ════ */
+function flyStar(fromEl,counterId){
+  const s=document.createElement('span');
+  s.className='fly'; s.textContent='⭐';
+  const r=fromEl?fromEl.getBoundingClientRect():{left:innerWidth/2,top:innerHeight*.65,width:0,height:0};
+  s.style.left=(r.left+r.width/2)+'px'; s.style.top=r.top+'px';
+  document.body.appendChild(s);
+  const tg=$(counterId).parentElement.getBoundingClientRect();
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    s.style.left=(tg.left+tg.width/2)+'px';
+    s.style.top=(tg.top+6)+'px';
+    s.style.opacity='0'; s.style.fontSize='14px';
+  }));
+  setTimeout(()=>s.remove(),750);
+}
+
+function endForChild(titulo){
+  sndGood(); setTimeout(sndGood,220);
+  $('end-title').textContent=titulo;
+  const n=Math.min(8,Math.max(3,Math.round(starsLit/5)));
+  $('endstars').textContent='✨'+'⭐'.repeat(n)+'✨';
+  showScreen('s-end');
+  for(let i=0;i<28;i++){
+    const c=document.createElement('span');
+    c.className='confetti';
+    c.textContent=['⭐','🌙','✨','💙','💜'][i%5];
+    c.style.left=Math.random()*100+'vw';
+    c.style.animationDuration=(2.5+Math.random()*2)+'s';
+    c.style.animationDelay=(Math.random()*1.4)+'s';
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),6000);
+  }
+}
+
+/* ════ ENTREGA DE DATOS ════ */
+function showResults(){
+  const head=(meta.nombre||('Código '+meta.codigo))+
+    (meta.edad?' · '+meta.edad+' años':'')+' · código '+meta.codigo;
+  $('r-head').textContent=head;
+
+  if(meta.juego==='estrella_luna'){
+    $('r-eyebrow').textContent='Entrega de datos · Estrella-Luna · Pantalla del evaluador';
+    $('r-thead').innerHTML='<th>Fase</th><th>Correctas</th><th>Incorrectas</th><th>Perdidos</th><th>RT medio</th>';
+    const ph={};
+    trials.forEach(t=>{
+      ph[t.fase]=ph[t.fase]||{n:0,ok:0,inc:0,miss:0,rts:[]};
+      const b=ph[t.fase]; b.n++;
+      b.ok+=t.correcto; b.inc+=t.incorrecto; b.miss+=t.perdido;
+      if(!t.perdido&&t.rt_ms!=='') b.rts.push(t.rt_ms);
+    });
+    let rows='';
+    EL_PHASES.forEach(p=>{
+      const b=ph[p.key]; if(!b) return;
+      const rt=b.rts.length?Math.round(b.rts.reduce((a,c)=>a+c,0)/b.rts.length)+' ms':'—';
+      rows+='<tr><td>'+p.key+(p.scores?' ★':'')+'</td><td>'+b.ok+'/'+b.n+'</td>'+
+        '<td class="'+(b.inc>0?'tagbad':'')+'">'+b.inc+'</td>'+
+        '<td class="'+(b.miss>0?'tagbad':'')+'">'+b.miss+'</td><td>'+rt+'</td></tr>';
+    });
+    $('r-body').innerHTML=rows;
+    const mix=ph['mixta']||{ok:0};
+    $('r-score').textContent=mix.ok;
+    $('r-scorelabel').textContent='puntos en fase mixta (máx. 33)';
+    $('r-note').innerHTML='Solo puntúa la <b>fase mixta</b> (protocolo del manual). RT: solo respuestas válidas (≥ 200 ms). RT &lt; 200 ms o sin respuesta dentro de 1,5 s = valor perdido.';
+  }
+
+  if(meta.juego==='flechas'){
+    $('r-eyebrow').textContent='Entrega de datos · Flechas · Pantalla del evaluador';
+    $('r-thead').innerHTML='<th>Tipo de ítem</th><th>Correctas</th><th>Incorrectas</th><th>Omisiones</th><th>RT medio</th>';
+    const g={atencional:{n:0,ok:0,inc:0,om:0,rts:[]}, inhibitorio:{n:0,ok:0,inc:0,om:0,rts:[]}};
+    let total=0;
+    trials.forEach(t=>{
+      const b=g[t.tipo]; b.n++;
+      b.ok+=t.correcto; b.inc+=t.incorrecto; b.om+=t.omision;
+      total+=t.correcto;
+      if(t.tipo==='atencional' && t.correcto===1 && t.rt_ms!=='') b.rts.push(t.rt_ms);
+    });
+    const rtA=g.atencional.rts.length
+      ? Math.round(g.atencional.rts.reduce((a,c)=>a+c,0)/g.atencional.rts.length)+' ms' : '—';
+    let rows='';
+    rows+='<tr><td>Atencional (28)</td><td>'+g.atencional.ok+'/'+g.atencional.n+'</td>'+
+      '<td class="'+(g.atencional.inc>0?'tagbad':'')+'">'+g.atencional.inc+'</td>'+
+      '<td class="'+(g.atencional.om>0?'tagbad':'')+'">'+g.atencional.om+'</td><td>'+rtA+'</td></tr>';
+    rows+='<tr><td>Inhibitorio (8)</td><td>'+g.inhibitorio.ok+'/'+g.inhibitorio.n+'</td>'+
+      '<td class="'+(g.inhibitorio.inc>0?'tagbad':'')+'">'+g.inhibitorio.inc+'</td>'+
+      '<td>—</td><td>—</td></tr>';
+    $('r-body').innerHTML=rows;
+    $('r-score').textContent=total;
+    $('r-scorelabel').textContent='puntos totales (máx. 36)';
+    $('r-note').innerHTML='En ítems <b>inhibitorios</b> (flecha hacia abajo) la respuesta correcta es <b>no presionar</b>; presionar cuenta como incorrecta. 1 punto por respuesta correcta; incorrectas, omisiones y RT &lt; 200 ms obtienen 0 puntos.';
+  }
+
+  showScreen('s-results');
+}
+
+function downloadCSV(){
+  let head, lines;
+  if(meta.juego==='flechas'){
+    head=['juego','nombre','codigo','edad','evaluador','fecha','stim_ms','isi_ms',
+      'item','tipo_item','direccion_modelo','respuesta','correcto','incorrecto','omision','perdido','rt_ms'];
+    lines=[head.join(',')];
+    trials.forEach(t=>{
+      lines.push([meta.juego,'"'+(meta.nombre||'')+'"',meta.codigo,meta.edad,'"'+(meta.evaluador||'')+'"',
+        meta.fecha,meta.stim_ms,meta.isi_ms,
+        t.item,t.tipo,t.direccion,t.respuesta,t.correcto,t.incorrecto,t.omision,t.perdido,t.rt_ms].join(','));
+    });
+  } else {
+    head=['juego','nombre','codigo','edad','evaluador','fecha','stim_ms','isi_ms',
+      'fase','puntua','item','estimulo','lado_estimulo','respuesta','correcto','incorrecto','perdido','rt_ms'];
+    lines=[head.join(',')];
+    trials.forEach(t=>{
+      lines.push([meta.juego,'"'+(meta.nombre||'')+'"',meta.codigo,meta.edad,'"'+(meta.evaluador||'')+'"',
+        meta.fecha,meta.stim_ms,meta.isi_ms,
+        t.fase,t.puntua,t.item,t.estimulo,t.lado,t.respuesta,t.correcto,t.incorrecto,t.perdido,t.rt_ms].join(','));
+    });
+  }
+  const blob=new Blob([lines.join('\n')],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=meta.juego+'_'+meta.codigo+'.csv';
+  a.click();
+}
+
+/* ─── input ─── */
+$('pad-L').addEventListener('pointerdown',e=>{e.preventDefault();elPress('L',$('pad-L'));});
+$('pad-R').addEventListener('pointerdown',e=>{e.preventDefault();elPress('R',$('pad-R'));});
+$('ap-L').addEventListener('pointerdown',e=>{e.preventDefault();flPress('L',$('ap-L'));});
+$('ap-U').addEventListener('pointerdown',e=>{e.preventDefault();flPress('U',$('ap-U'));});
+$('ap-R').addEventListener('pointerdown',e=>{e.preventDefault();flPress('R',$('ap-R'));});
+
+document.addEventListener('keydown',e=>{
+  if(activeGame==='el'){
+    if(e.key==='ArrowLeft')  elPress('L',$('pad-L'));
+    if(e.key==='ArrowRight') elPress('R',$('pad-R'));
+  }
+  if(activeGame==='fl'){
+    if(e.key==='ArrowLeft')  flPress('L',$('ap-L'));
+    if(e.key==='ArrowUp')    flPress('U',$('ap-U'));
+    if(e.key==='ArrowRight') flPress('R',$('ap-R'));
+  }
+});
+</script>
+</body>
+</html>
